@@ -1,0 +1,35 @@
+# Terraform : état, plans et répertoires de travail ne sont jamais versionnés
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+plan.txt
+plan.log
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+bootstrap/backend.tf
+
+# Variables sensibles éventuelles (jamais de secret dans terraform.tfvars)
+*.secret.tfvars
+secrets.auto.tfvars
+.env
+.env.*
+
+# Identifiants
+*.pem
+*.key
+.aws/
+credentials
+
+# Résultats locaux
+test-results-*.md
+
+# Éditeurs / OS
+.idea/
+.vscode/
+.DS_Store
