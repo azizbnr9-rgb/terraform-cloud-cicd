@@ -37,6 +37,12 @@ variable "enable_alb_log_delivery" {
   default     = true
 }
 
+variable "create_bucket_with_cli" {
+  description = "Crée le bucket via l'AWS CLI (contournement de la SCP AWS Academy Learner Lab sur s3:GetBucketObjectLockConfiguration)."
+  type        = bool
+  default     = false
+}
+
 variable "tags" {
   description = "Tags supplémentaires appliqués aux ressources du module."
   type        = map(string)

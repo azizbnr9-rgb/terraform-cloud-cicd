@@ -23,3 +23,4 @@ alb_deletion_protection = false
 
 create_iam_role                = false
 existing_instance_profile_name = "LabInstanceProfile"
+create_buckets_with_cli        = true # SCP Learner Lab sur s3:GetBucketObjectLockConfiguration

@@ -55,13 +55,24 @@ variable "allowed_principal_arns" {
   default     = []
 }
 
+variable "create_bucket_with_cli" {
+  description = "Crée le bucket d'état via l'AWS CLI (contournement de la SCP AWS Academy Learner Lab)."
+  type        = bool
+  default     = true
+}
+
 data "aws_caller_identity" "current" {}
+data "aws_partition" "current" {}
 
 locals {
   bucket_name = "${var.project_name}-tfstate-${data.aws_caller_identity.current.account_id}-${var.aws_region}"
+  bucket_id   = var.create_bucket_with_cli ? terraform_data.state_cli[0].output.bucket : aws_s3_bucket.state[0].id
+  bucket_arn  = "arn:${data.aws_partition.current.partition}:s3:::${local.bucket_id}"
 }
 
 resource "aws_s3_bucket" "state" {
+  count = var.create_bucket_with_cli ? 0 : 1
+
   bucket = local.bucket_name
 
   lifecycle {
@@ -69,8 +80,27 @@ resource "aws_s3_bucket" "state" {
   }
 }
 
+# Learner Lab : une SCP interdit s3:GetBucketObjectLockConfiguration (lu par aws_s3_bucket).
+# Le bucket est créé par l'AWS CLI ; ses propriétés restent gérées par Terraform.
+resource "terraform_data" "state_cli" {
+  count = var.create_bucket_with_cli ? 1 : 0
+
+  input = {
+    bucket = local.bucket_name
+    region = var.aws_region
+  }
+
+  provisioner "local-exec" {
+    command = "aws s3api head-bucket --bucket ${self.input.bucket} 2>/dev/null || aws s3api create-bucket --bucket ${self.input.bucket} --region ${self.input.region} ${self.input.region == "us-east-1" ? "" : "--create-bucket-configuration LocationConstraint=${self.input.region}"}"
+  }
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
 resource "aws_s3_bucket_ownership_controls" "state" {
-  bucket = aws_s3_bucket.state.id
+  bucket = local.bucket_id
 
   rule {
     object_ownership = "BucketOwnerEnforced"
@@ -78,7 +108,7 @@ resource "aws_s3_bucket_ownership_controls" "state" {
 }
 
 resource "aws_s3_bucket_public_access_block" "state" {
-  bucket = aws_s3_bucket.state.id
+  bucket = local.bucket_id
 
   block_public_acls       = true
   block_public_policy     = true
@@ -87,7 +117,7 @@ resource "aws_s3_bucket_public_access_block" "state" {
 }
 
 resource "aws_s3_bucket_versioning" "state" {
-  bucket = aws_s3_bucket.state.id
+  bucket = local.bucket_id
 
   versioning_configuration {
     status = "Enabled"
@@ -95,7 +125,7 @@ resource "aws_s3_bucket_versioning" "state" {
 }
 
 resource "aws_s3_bucket_server_side_encryption_configuration" "state" {
-  bucket = aws_s3_bucket.state.id
+  bucket = local.bucket_id
 
   rule {
     apply_server_side_encryption_by_default {
@@ -106,7 +136,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "state" {
 }
 
 resource "aws_s3_bucket_lifecycle_configuration" "state" {
-  bucket = aws_s3_bucket.state.id
+  bucket = local.bucket_id
 
   rule {
     id     = "noncurrent-state-versions"
@@ -128,8 +158,8 @@ data "aws_iam_policy_document" "state" {
     effect    = "Deny"
     actions   = ["s3:*"]
     resources = [
-      aws_s3_bucket.state.arn,
-      "${aws_s3_bucket.state.arn}/*",
+      local.bucket_arn,
+      "${local.bucket_arn}/*",
     ]
 
     principals {
@@ -149,7 +179,7 @@ data "aws_iam_policy_document" "state" {
     effect    = "Deny"
     actions   = ["s3:PutObject"]
     resources = [
-      "${aws_s3_bucket.state.arn}/*",
+      "${local.bucket_arn}/*",
     ]
 
     principals {
@@ -178,8 +208,8 @@ data "aws_iam_policy_document" "state" {
       effect    = "Deny"
       actions   = ["s3:*"]
       resources = [
-        aws_s3_bucket.state.arn,
-        "${aws_s3_bucket.state.arn}/*",
+        local.bucket_arn,
+        "${local.bucket_arn}/*",
       ]
 
       principals {
@@ -199,7 +229,7 @@ data "aws_iam_policy_document" "state" {
 }
 
 resource "aws_s3_bucket_policy" "state" {
-  bucket = aws_s3_bucket.state.id
+  bucket = local.bucket_id
   policy = data.aws_iam_policy_document.state.json
 
   depends_on = [aws_s3_bucket_public_access_block.state]
@@ -207,7 +237,7 @@ resource "aws_s3_bucket_policy" "state" {
 
 output "state_bucket" {
   description = "Bucket à passer à terraform init -backend-config=\"bucket=...\"."
-  value       = aws_s3_bucket.state.id
+  value       = local.bucket_id
 }
 
 output "state_keys" {

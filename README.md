@@ -211,6 +211,7 @@ Détail : [docs/couts.md](docs/couts.md). Ressources payantes principales : NAT 
 
 Limites :
 - Learner Lab : pas de création de rôle IAM ni de fournisseur OIDC → profil `LabInstanceProfile` et secrets GitHub de session ; identifiants à renouveler toutes les ~4 h ; les ressources EC2 sont arrêtées à la fin de la session.
+- Learner Lab : une SCP interdit `s3:GetBucketObjectLockConfiguration` (lu par `aws_s3_bucket`) → les buckets sont créés par l'AWS CLI (`create_buckets_with_cli = true`), leurs propriétés restant gérées par Terraform ; descriptions des Security Groups en ASCII (contrainte de l'API EC2).
 - HTTPS nécessite un domaine et un certificat ACM (`certificate_arn`) ; sans cela, l'ALB sert HTTP.
 - La base n'est pas utilisée par la page de démonstration (elle valide l'architecture 3 tiers et l'isolement).
 - Prod a `deletion_protection` sur l'ALB et RDS : désactiver ces variables avant un destroy volontaire.
@@ -224,6 +225,7 @@ Limites :
 | `NoSuchBucket` au `init` | Backend non créé | Lancer `scripts/bootstrap.sh` / workflow Bootstrap |
 | Cibles `unhealthy` | user_data en cours ou NAT absente | Attendre 3 min ; vérifier `/var/log/user-data.log` via Session Manager |
 | `AccessDenied` sur `iam:CreateRole` | Learner Lab | `create_iam_role = false`, `existing_instance_profile_name = "LabInstanceProfile"` |
+| `AccessDenied` sur `GetBucketObjectLockConfiguration` | SCP Learner Lab | `create_buckets_with_cli = true` |
 | `fmt -check` échoue | Code non formaté | `terraform fmt -recursive` puis commit |
 | Destroy prod bloqué | Protections actives | Passer `db_deletion_protection` et `alb_deletion_protection` à `false`, apply, puis destroy |
 | `InvalidParameterCombination` RDS | Version/classe indisponible | Vérifier `aws rds describe-orderable-db-instance-options --engine postgres` |

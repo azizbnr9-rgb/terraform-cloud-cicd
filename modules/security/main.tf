@@ -78,7 +78,7 @@ resource "aws_vpc_security_group_egress_rule" "app_https" {
 
 resource "aws_vpc_security_group_egress_rule" "app_http" {
   security_group_id = aws_security_group.app.id
-  description       = "HTTP sortant (dépôts de paquets)"
+  description       = "HTTP sortant (depots de paquets)"
   ip_protocol       = "tcp"
   from_port         = 80
   to_port           = 80
@@ -87,7 +87,7 @@ resource "aws_vpc_security_group_egress_rule" "app_http" {
 
 resource "aws_vpc_security_group_egress_rule" "app_to_db" {
   security_group_id            = aws_security_group.app.id
-  description                  = "Vers la base de données"
+  description                  = "Vers la base de donnees"
   ip_protocol                  = "tcp"
   from_port                    = var.db_port
   to_port                      = var.db_port
@@ -97,7 +97,7 @@ resource "aws_vpc_security_group_egress_rule" "app_to_db" {
 # --- DB ---------------------------------------------------------------------
 resource "aws_vpc_security_group_ingress_rule" "db_from_app" {
   security_group_id            = aws_security_group.db.id
-  description                  = "Base de données depuis le SG applicatif"
+  description                  = "Base de donnees depuis le SG applicatif"
   ip_protocol                  = "tcp"
   from_port                    = var.db_port
   to_port                      = var.db_port
@@ -123,7 +123,7 @@ resource "aws_iam_role" "app" {
   count = var.create_iam_role ? 1 : 0
 
   name               = "${var.name_prefix}-app-role"
-  description        = "Rôle des instances applicatives : SSM et lecture du bucket applicatif"
+  description        = "Role des instances applicatives : SSM et lecture du bucket applicatif"
   assume_role_policy = data.aws_iam_policy_document.ec2_assume.json
   tags               = var.tags
 }

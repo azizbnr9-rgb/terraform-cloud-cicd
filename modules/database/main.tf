@@ -4,7 +4,7 @@ locals {
 
 resource "aws_db_subnet_group" "this" {
   name        = "${var.name_prefix}-db-subnets"
-  description = "Sous-réseaux privés isolés de ${var.name_prefix}"
+  description = "Sous-reseaux prives isoles de ${var.name_prefix}"
   subnet_ids  = var.db_subnet_ids
 
   tags = merge(var.tags, { Name = "${var.name_prefix}-db-subnets" })
@@ -13,12 +13,13 @@ resource "aws_db_subnet_group" "this" {
 resource "aws_db_parameter_group" "this" {
   name        = "${var.name_prefix}-pg${var.engine_version}"
   family      = local.family
-  description = "Paramètres PostgreSQL de ${var.name_prefix}"
+  description = "Parametres PostgreSQL de ${var.name_prefix}"
 
   # Connexions chiffrées obligatoires.
   parameter {
-    name  = "rds.force_ssl"
-    value = "1"
+    name         = "rds.force_ssl"
+    value        = "1"
+    apply_method = "pending-reboot"
   }
 
   parameter {

@@ -48,8 +48,9 @@ module "network" {
 module "storage" {
   source = "../../modules/storage"
 
-  name_prefix   = local.name_prefix
-  force_destroy = var.force_destroy_bucket
+  name_prefix            = local.name_prefix
+  force_destroy          = var.force_destroy_bucket
+  create_bucket_with_cli = var.create_buckets_with_cli
 }
 
 module "security" {

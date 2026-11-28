@@ -175,6 +175,12 @@ variable "force_destroy_bucket" {
   default     = true
 }
 
+variable "create_buckets_with_cli" {
+  description = "Crée les buckets via l'AWS CLI (true sur AWS Academy Learner Lab, SCP S3)."
+  type        = bool
+  default     = false
+}
+
 variable "alb_deletion_protection" {
   description = "Protection contre la suppression de l'ALB."
   type        = bool
