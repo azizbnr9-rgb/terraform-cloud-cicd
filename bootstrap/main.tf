@@ -51,8 +51,8 @@ variable "allowed_principal_arns" {
     Liste vide : seules les identités IAM du compte y ont accès (cas du Learner Lab,
     où pipeline et administrateur partagent le même rôle voclabs).
   EOT
-  type    = list(string)
-  default = []
+  type        = list(string)
+  default     = []
 }
 
 variable "create_bucket_with_cli" {
