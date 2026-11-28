@@ -51,8 +51,8 @@ variable "allowed_principal_arns" {
     Liste vide : seules les identités IAM du compte y ont accès (cas du Learner Lab,
     où pipeline et administrateur partagent le même rôle voclabs).
   EOT
-  type        = list(string)
-  default     = []
+  type    = list(string)
+  default = []
 }
 
 variable "create_bucket_with_cli" {
@@ -154,9 +154,9 @@ resource "aws_s3_bucket_lifecycle_configuration" "state" {
 
 data "aws_iam_policy_document" "state" {
   statement {
-    sid       = "DenyInsecureTransport"
-    effect    = "Deny"
-    actions   = ["s3:*"]
+    sid     = "DenyInsecureTransport"
+    effect  = "Deny"
+    actions = ["s3:*"]
     resources = [
       local.bucket_arn,
       "${local.bucket_arn}/*",
@@ -175,9 +175,9 @@ data "aws_iam_policy_document" "state" {
   }
 
   statement {
-    sid       = "DenyUnencryptedObjectUploads"
-    effect    = "Deny"
-    actions   = ["s3:PutObject"]
+    sid     = "DenyUnencryptedObjectUploads"
+    effect  = "Deny"
+    actions = ["s3:PutObject"]
     resources = [
       "${local.bucket_arn}/*",
     ]
@@ -204,9 +204,9 @@ data "aws_iam_policy_document" "state" {
     for_each = length(var.allowed_principal_arns) > 0 ? [1] : []
 
     content {
-      sid       = "RestrictToPipelineAndAdmins"
-      effect    = "Deny"
-      actions   = ["s3:*"]
+      sid     = "RestrictToPipelineAndAdmins"
+      effect  = "Deny"
+      actions = ["s3:*"]
       resources = [
         local.bucket_arn,
         "${local.bucket_arn}/*",
@@ -220,7 +220,7 @@ data "aws_iam_policy_document" "state" {
       condition {
         test     = "ArnNotLike"
         variable = "aws:PrincipalArn"
-        values   = concat(var.allowed_principal_arns, [
+        values = concat(var.allowed_principal_arns, [
           "arn:aws:iam::${data.aws_caller_identity.current.account_id}:root",
         ])
       }

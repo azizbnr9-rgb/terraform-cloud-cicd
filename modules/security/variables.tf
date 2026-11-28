@@ -47,8 +47,8 @@ variable "create_iam_role" {
     false : réutilise un profil d'instance existant (obligatoire dans AWS Academy Learner Lab,
             où la création de rôles IAM est interdite).
   EOT
-  type        = bool
-  default     = true
+  type    = bool
+  default = true
 }
 
 variable "existing_instance_profile_name" {
