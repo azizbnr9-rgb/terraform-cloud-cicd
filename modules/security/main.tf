@@ -12,7 +12,7 @@ resource "aws_security_group" "alb" {
 
 resource "aws_security_group" "app" {
   name        = "${var.name_prefix}-app-sg"
-  description = "Instances : trafic Web depuis l'ALB uniquement"
+  description = "Instances : trafic Web depuis le SG de l ALB uniquement"
   vpc_id      = var.vpc_id
   tags        = merge(var.tags, { Name = "${var.name_prefix}-app-sg" })
 }
@@ -59,7 +59,7 @@ resource "aws_vpc_security_group_egress_rule" "alb_to_app" {
 # --- App --------------------------------------------------------------------
 resource "aws_vpc_security_group_ingress_rule" "app_from_alb" {
   security_group_id            = aws_security_group.app.id
-  description                  = "Web depuis le SG de l'ALB"
+  description                  = "Web depuis le SG de l ALB"
   ip_protocol                  = "tcp"
   from_port                    = var.app_port
   to_port                      = var.app_port
